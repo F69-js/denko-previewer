@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>denko-previewer</title>
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #1a1a1a;
+            color: #ffffff;
+            font-family: sans-serif;
+            overflow: hidden;
+        }
+
+        /* エディタ画面（編集モード） */
+        #editor-view {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            height: 100%;
+            box-sizing: border-box;
+            padding: 20px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .title {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .fullscreen-btn {
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+        .fullscreen-btn:hover { background-color: #27ae60; }
+
+        #code-input {
+            flex-grow: 1;
+            background-color: #2b2b2b;
+            color: #a9b7c6;
+            font-family: monospace;
+            font-size: 16px;
+            padding: 15px;
+            border: 1px solid #3c3f41;
+            border-radius: 4px;
+            resize: none;
+        }
+
+        /* プレビュー画面（完全全画面モード） */
+        #preview-view {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: transparent;
+            overflow: auto;
+            z-index: 9999;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="editor-view">
+        <div class="header">
+            <div class="title">denko-previewer (全画面から戻るには [R] キー)</div>
+            <button class="fullscreen-btn" onclick="enterFullscreen()">全画面で表示</button>
+        </div>
+        <textarea id="code-input" placeholder="ここにHTML、CSS、JavaScriptを入力してください..."></textarea>
+    </div>
+
+    <div id="preview-view"></div>
+
+    <script>
+        var editorView = document.getElementById('editor-view');
+        var previewView = document.getElementById('preview-view');
+        var codeInput = document.getElementById('code-input');
+
+        function enterFullscreen() {
+            previewView.innerHTML = codeInput.value;
+            editorView.style.display = 'none';
+            previewView.style.display = 'block';
+            window.focus();
+        }
+
+        function exitFullscreen() {
+            previewView.style.display = 'none';
+            editorView.style.display = 'flex';
+            previewView.innerHTML = '';
+        }
+
+        window.addEventListener('keydown', function(event) {
+            if (previewView.style.display === 'block') {
+                if (event.key === 'r' || event.key === 'R' || event.keyCode === 82) {
+                    exitFullscreen();
+                    event.preventDefault();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
