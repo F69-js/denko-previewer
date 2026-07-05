@@ -61,16 +61,16 @@
             resize: none;
         }
 
-        /* プレビュー画面（完全全画面モード） */
-        #preview-view {
+        /* プレビュー画面（完全全画面モードのiframe） */
+        #preview-frame {
             display: none;
             position: fixed;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
+            border: none;
             background-color: transparent;
-            overflow: auto;
             z-index: 9999;
         }
     </style>
@@ -85,32 +85,51 @@
         <textarea id="code-input" placeholder="ここにHTML、CSS、JavaScriptを入力してください..."></textarea>
     </div>
 
-    <div id="preview-view"></div>
+    <!-- 修正点：divからiframeに変更、JavaScriptの実行を許可するsandbox属性を追加 -->
+    <iframe id="preview-frame" sandbox="allow-scripts allow-same-origin"></iframe>
 
     <script>
         var editorView = document.getElementById('editor-view');
-        var previewView = document.getElementById('preview-view');
+        var previewFrame = document.getElementById('preview-frame');
         var codeInput = document.getElementById('code-input');
 
         function enterFullscreen() {
-            previewView.innerHTML = codeInput.value;
+            // innerHTMLではなく、srcdocにコードを流し込む
+            previewFrame.srcdoc = codeInput.value;
+            
             editorView.style.display = 'none';
-            previewView.style.display = 'block';
-            window.focus();
+            previewFrame.style.display = 'block';
+            
+            // iframeにフォーカスを当ててキー入力を効きやすくする
+            previewFrame.focus();
         }
 
         function exitFullscreen() {
-            previewView.style.display = 'none';
+            previewFrame.style.display = 'none';
             editorView.style.display = 'flex';
-            previewView.innerHTML = '';
+            previewFrame.srcdoc = ''; // 中身をクリアしてJSのタイマー等を停止
         }
 
-        window.addEventListener('keydown', function(event) {
-            if (previewView.style.display === 'block') {
+        // キーボード判定関数（親・子共通）
+        function handleKey(event) {
+            if (previewFrame.style.display === 'block') {
                 if (event.key === 'r' || event.key === 'R' || event.keyCode === 82) {
                     exitFullscreen();
                     event.preventDefault();
                 }
+            }
+        }
+
+        // 親画面でのキー監視
+        window.addEventListener('keydown', handleKey);
+
+        // iframeの読み込みが完了したら、中の画面でもRキーが効くようにイベントを設定
+        previewFrame.addEventListener('load', function() {
+            try {
+                var iframeWindow = previewFrame.contentWindow;
+                iframeWindow.addEventListener('keydown', handleKey);
+            } catch (e) {
+                console.error("キーイベントの同期に失敗しました:", e);
             }
         });
     </script>
